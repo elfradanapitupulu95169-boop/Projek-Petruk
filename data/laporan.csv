@@ -1,0 +1,5 @@
+id,pelapor,jenis,judul,kategori,lokasi,deskripsi,tanggal,status,catatan
+LP-001,andi,Laporan,sampah,Sampah,jln. mangga,sampah menumpuk dan bau,2026-12-02,Diproses,sedang diproses dalam pembersihan
+LP-002,andi,Aspirasi,sampah,Sampah,jln. mangga,saran menambahkan kotak sampah dan sampah diambil tiap pagi,2026-12-02,Selesai,baik terimakasih sarannya sudah di selesaikan
+LP-003,el,Laporan,mati lampu,Lampu Jalan,jln angga n0 1,mati lampu jalan di pertigaa jalan,2026-12-02,Diproses,baik sedang diperbaiki ya
+LP-004,el,Laporan,kerusakan fasilitas umum,Fasilitas Umum Lain,jln. ambalang,ada kerusakan kursi tempat menunggu di taman,2026-12-02,Menunggu,
