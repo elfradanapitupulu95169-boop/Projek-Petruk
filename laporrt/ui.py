@@ -1,11 +1,9 @@
-"""Antarmuka grafis (Tkinter) LaporRT bertema tradisional (batik sogan & emas)."""
 import tkinter as tk
 from tkinter import messagebox, ttk
 
 from . import validasi
 from .services import KODE_PENGURUS, LaporanService, urutkan
 
-# ---------- palet warna bertema batik sogan ----------
 KRIM, KARTU = "#F5ECD7", "#FFF8E7"
 SOGAN, EMAS, MARUN, HIJAU = "#4A2C17", "#C9A227", "#7A1F1F", "#2F5D3A"
 TEKS, GARIS, ZEBRA, HOVER = "#3B2415", "#D9C48F", "#F0E2BE", "#E8D49A"
@@ -19,7 +17,6 @@ KOLOM = [("id", "ID", 65), ("pelapor", "Pelapor", 75), ("jenis", "Jenis", 75),
 
 
 class TombolAdat(tk.Label):
-    """Tombol kustom dengan efek hover (berubah warna saat kursor di atasnya)."""
 
     def __init__(self, master, teks, command, warna=SOGAN, besar=False, **kw):
         super().__init__(master, text=teks, bg=warna, fg=KRIM,
@@ -32,7 +29,6 @@ class TombolAdat(tk.Label):
 
 
 class LaporRTApp(tk.Tk):
-    """Jendela utama: login -> dashboard sesuai role (warga / pengurus)."""
 
     def __init__(self, service=None):
         super().__init__()
@@ -48,7 +44,6 @@ class LaporRTApp(tk.Tk):
 
 
     def pasang_gaya(self):
-        """Mengatur tema ttk (Treeview, Combobox, Scrollbar) agar bernuansa tradisional."""
         s = ttk.Style(self)
         s.theme_use("clam")
         s.configure("Treeview", background=KARTU, fieldbackground=KARTU, foreground=TEKS,
@@ -62,22 +57,18 @@ class LaporRTApp(tk.Tk):
         s.configure("Vertical.TScrollbar", background=GARIS, troughcolor=KRIM, arrowcolor=SOGAN)
 
     def bersihkan(self):
-        """Menghapus semua widget di jendela utama."""
         for w in self.winfo_children():
             w.destroy()
 
     def buat_entry(self, master, **kw):
-        """Entry bergaya dengan bingkai emas."""
         return tk.Entry(master, font=FONT, bg=KARTU, fg=TEKS, relief="flat", insertbackground=SOGAN,
                         highlightthickness=1, highlightbackground=GARIS, highlightcolor=EMAS, **kw)
 
     def buat_teks(self, master, **kw):
-        """Kotak teks multi-baris bergaya."""
         return tk.Text(master, font=FONT, bg=KARTU, fg=TEKS, relief="flat", wrap="word",
                        highlightthickness=1, highlightbackground=GARIS, highlightcolor=EMAS, **kw)
 
     def header(self, master, judul, sub, tinggi=90, warna=SOGAN):
-        """Header berhias motif kawung (lingkaran & belah ketupat emas) yang digambar di Canvas."""
         c = tk.Canvas(master, height=tinggi, bg=warna, highlightthickness=0)
 
         def gambar(_=None):
@@ -94,12 +85,10 @@ class LaporRTApp(tk.Tk):
         return c
 
     def toast(self, pesan, warna=HIJAU):
-        """Menampilkan pesan singkat di bilah bawah yang hilang otomatis setelah 3 detik."""
         self.lbl_info.config(text="  " + pesan, bg=warna)
         self.after(3000, lambda: self.lbl_info.config(text="", bg=KRIM))
 
     def dialog(self, judul, lebar=460, tinggi=420):
-        """Membuat jendela dialog modal bergaya."""
         win = tk.Toplevel(self)
         win.title(judul)
         win.configure(bg=KRIM)
@@ -108,7 +97,6 @@ class LaporRTApp(tk.Tk):
         win.grab_set()
         return win
 
-    # ---------- halaman login ----------
     def tampil_login(self):
         for ev in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
             self.unbind_all(ev)
@@ -169,9 +157,7 @@ class LaporRTApp(tk.Tk):
         except (ValueError, AssertionError) as e:
             self.toast(str(e), MARUN)
 
-    # ---------- dashboard ----------
     def tampil_dashboard(self):
-        """Memilih dashboard sesuai peran: kartu ramah untuk warga, meja kerja untuk pengurus."""
         self.bersihkan()
         self.kolom_urut, self.urut_balik = None, False
         if self.role == "pengurus":
@@ -179,9 +165,7 @@ class LaporRTApp(tk.Tk):
         else:
             self.dashboard_warga()
 
-    # ----- dashboard warga -----
     def dashboard_warga(self):
-        """Dashboard warga: tombol aksi besar dan daftar laporan berbentuk kartu + linimasa status."""
         self.header(self, "LaporRT", f"Sugeng rawuh, {self.user} - Warga", 80, warna=HIJAU).pack(fill="x")
         aksi = tk.Frame(self, bg=KRIM, pady=10); aksi.pack(fill="x", padx=12)
         TombolAdat(aksi, "Lapor Sekarang", lambda: self.form_laporan("Laporan"),
@@ -200,7 +184,6 @@ class LaporRTApp(tk.Tk):
         self.e_cari = self.buat_entry(bar, width=28); self.e_cari.pack(side="left", padx=6, ipady=3)
         self.e_cari.bind("<KeyRelease>", lambda e: self.muat_kartu())
 
-        # area daftar kartu yang dapat di-scroll
         wadah = tk.Frame(self, bg=KRIM); wadah.pack(fill="both", expand=True, padx=12, pady=6)
         kanvas = tk.Canvas(wadah, bg=KRIM, highlightthickness=0)
         sb = ttk.Scrollbar(wadah, orient="vertical", command=kanvas.yview)
@@ -212,7 +195,6 @@ class LaporRTApp(tk.Tk):
         kanvas.pack(side="left", fill="both", expand=True); sb.pack(side="left", fill="y")
 
         def roda(e):
-            """Scroll dengan roda mouse (aman jika kanvas sudah dihancurkan saat logout)."""
             try:
                 arah = -1 if (e.delta > 0 or e.num == 4) else 1
                 kanvas.yview_scroll(arah, "units")
@@ -226,7 +208,6 @@ class LaporRTApp(tk.Tk):
         self.muat_kartu()
 
     def muat_kartu(self):
-        """Membangun ulang daftar kartu sesuai filter 'saya/semua' dan kata kunci (terbaru di atas)."""
         for w in self.isi.winfo_children():
             w.destroy()
         data = self.service.cari(self.e_cari.get(), data=self.data_role())
@@ -240,7 +221,6 @@ class LaporRTApp(tk.Tk):
             self.kartu_laporan(l)
 
     def kartu_laporan(self, l):
-        """Satu kartu laporan: judul, info, linimasa status, catatan pengurus, dan tombol batal."""
         k = tk.Frame(self.isi, bg=KARTU, highlightthickness=1, highlightbackground=GARIS)
         k.pack(fill="x", padx=6, pady=5)
         tk.Frame(k, bg=WARNA_STATUS[l.status], width=8).pack(side="left", fill="y")
@@ -252,7 +232,7 @@ class LaporRTApp(tk.Tk):
                  wraplength=600, justify="left").pack(fill="x", pady=(4, 4))
         garis = tk.Frame(badan, bg=KARTU); garis.pack(fill="x")
         posisi = validasi.STATUS.index(l.status)
-        for i, st in enumerate(validasi.STATUS):  # linimasa: Menunggu -> Diproses -> Selesai
+        for i, st in enumerate(validasi.STATUS):  
             aktif = i <= posisi
             tk.Label(garis, text=("● " if aktif else "○ ") + st, bg=KARTU,
                      fg=WARNA_STATUS[l.status] if aktif else "#A89B7C",
@@ -265,7 +245,6 @@ class LaporRTApp(tk.Tk):
             TombolAdat(k, "Batalkan", lambda i=l.id: self.batalkan(i), warna=MARUN).pack(side="right", padx=10)
 
     def batalkan(self, id_laporan):
-        """Konfirmasi lalu membatalkan laporan milik sendiri."""
         if not messagebox.askyesno("Batalkan laporan", f"Yakin membatalkan laporan {id_laporan}?"):
             return
         try:
@@ -277,15 +256,12 @@ class LaporRTApp(tk.Tk):
         self.toast(f"Laporan {id_laporan} dibatalkan")
 
     def segarkan(self):
-        """Menyegarkan tampilan sesuai peran setelah data berubah."""
         if self.role == "pengurus":
             self.muat_tabel()
         else:
             self.muat_kartu()
 
-    # ----- dashboard pengurus -----
     def dashboard_pengurus(self):
-        """Dashboard pengurus: meja kerja berisi tabel lengkap, filter, dan rincian laporan."""
         peran = "Pengurus RT/RW" if self.role == "pengurus" else "Warga"
         self.header(self, "LaporRT", f"Rahayu, {self.user} - {peran}", 80).pack(fill="x")
 
@@ -303,7 +279,6 @@ class LaporRTApp(tk.Tk):
             self.kartu_stat[st] = angka
         TombolAdat(stat, "Keluar", self.tampil_login, warna=MARUN).pack(side="right", padx=5)
 
-        # bilah pencarian (hasil langsung berubah saat mengetik)
         cari = tk.Frame(self, bg=KRIM); cari.pack(fill="x", padx=12, pady=4)
         tk.Label(cari, text="Cari:", bg=KRIM, fg=SOGAN, font=("Georgia", 10, "bold")).pack(side="left")
         self.e_cari = self.buat_entry(cari, width=30); self.e_cari.pack(side="left", padx=6, ipady=3)
@@ -314,7 +289,6 @@ class LaporRTApp(tk.Tk):
         self.c_status.bind("<<ComboboxSelected>>", lambda e: self.muat_tabel())
         TombolAdat(cari, "Reset", self.reset_cari).pack(side="left", padx=6)
 
-        # tabel + panel detail
         tengah = tk.Frame(self, bg=KRIM); tengah.pack(fill="both", expand=True, padx=12, pady=6)
         kiri = tk.Frame(tengah, bg=KRIM); kiri.pack(side="left", fill="both", expand=True)
         self.tree = ttk.Treeview(kiri, columns=[k[0] for k in KOLOM], show="headings", selectmode="browse")
@@ -340,7 +314,6 @@ class LaporRTApp(tk.Tk):
         self.t_detail.pack(fill="both", expand=True)
         self.t_detail.tag_configure("k", font=("Georgia", 10, "bold"), foreground=MARUN)
 
-        # tombol aksi sesuai role
         bawah = tk.Frame(self, bg=KRIM); bawah.pack(fill="x", padx=12, pady=(0, 6))
         TombolAdat(bawah, "Perbarui Status", self.form_status, warna=HIJAU).pack(side="left")
         self.lbl_perlu = tk.Label(bawah, text="", bg=KRIM, fg=MARUN, font=("Georgia", 11, "bold"))
@@ -350,16 +323,13 @@ class LaporRTApp(tk.Tk):
         self.muat_tabel()
 
     def aksi_utama(self):
-        """Klik ganda: pengurus membuka form status, warga cukup melihat rincian di panel."""
         if self.role == "pengurus":
             self.form_status()
 
     def data_role(self):
-        """Semua akun melihat data laporan yang sama (satu basis data bersama)."""
         return list(self.service.laporan)
 
     def muat_tabel(self):
-        """Mengisi tabel: cari kata kunci + filter status, lalu urutkan jika ada kolom aktif."""
         data = self.service.cari(self.e_cari.get(), data=self.data_role(), status=self.c_status.get())
         if self.kolom_urut:
             data = urutkan(data, key=lambda l: getattr(l, self.kolom_urut).lower(), balik=self.urut_balik)
@@ -382,7 +352,6 @@ class LaporRTApp(tk.Tk):
         self.isi_detail()
 
     def filter_status(self, status):
-        """Dipanggil saat kartu ringkasan diklik: filter tabel menurut status tersebut."""
         self.c_status.set(status); self.muat_tabel()
 
     def reset_cari(self):
@@ -390,13 +359,11 @@ class LaporRTApp(tk.Tk):
         self.kolom_urut = None; self.muat_tabel()
 
     def urut_kolom(self, kolom):
-        """Klik judul kolom: urutkan naik; klik lagi pada kolom sama: urutkan turun."""
         self.urut_balik = (not self.urut_balik) if kolom == self.kolom_urut else False
         self.kolom_urut = kolom
         self.muat_tabel()
 
     def terpilih(self):
-        """Mengembalikan objek laporan yang dipilih di tabel (atau None)."""
         pilih = self.tree.selection()
         if not pilih:
             self.toast("Pilih satu laporan terlebih dahulu.", MARUN)
@@ -404,7 +371,6 @@ class LaporRTApp(tk.Tk):
         return self.service.cari_id(pilih[0])
 
     def isi_detail(self):
-        """Menampilkan rincian laporan terpilih pada panel kanan."""
         self.t_detail.config(state="normal")
         self.t_detail.delete("1.0", "end")
         pilih = self.tree.selection()
@@ -420,7 +386,6 @@ class LaporRTApp(tk.Tk):
                 self.t_detail.insert("end", nilai + "\n\n")
         self.t_detail.config(state="disabled")
 
-    # ---------- form ----------
     def form_laporan(self, jenis_awal="Laporan"):
         """Dialog warga untuk mengirim laporan/aspirasi."""
         win = self.dialog("Form Laporan", 470, 440)
@@ -447,7 +412,6 @@ class LaporRTApp(tk.Tk):
         TombolAdat(f, "Kirim", kirim, warna=HIJAU).grid(row=6, columnspan=2, pady=10)
 
     def form_status(self):
-        """Dialog pengurus untuk memperbarui status dan catatan tindak lanjut."""
         l = self.terpilih()
         if not l:
             return

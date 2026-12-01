@@ -1,4 +1,3 @@
-"""Unit test (unittest) untuk logika data, pencarian, dan pengurutan - tanpa UI."""
 import os
 import sys
 import tempfile
@@ -10,7 +9,6 @@ from laporrt.services import LaporanService, urutkan, hitung_total
 
 
 class TestLaporRT(unittest.TestCase):
-    """Pengujian service, storage, validasi, sorting, dan searching."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

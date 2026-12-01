@@ -1,4 +1,3 @@
-"""Penyimpanan permanen data ke file CSV (selalu memakai with open())."""
 import csv
 import os
 
@@ -11,7 +10,6 @@ FIELD_USER = ["username", "password", "role"]
 
 
 def muat_laporan(path=FILE_LAPORAN):
-    """Membaca laporan dari CSV. File hilang -> list kosong; baris rusak dilewati."""
     hasil = []
     try:
         with open(path, "r", newline="", encoding="utf-8") as f:
@@ -26,7 +24,6 @@ def muat_laporan(path=FILE_LAPORAN):
 
 
 def simpan_laporan(daftar, path=FILE_LAPORAN):
-    """Menimpa seluruh isi CSV dengan daftar laporan (mode 'w')."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=Laporan.FIELD)
@@ -35,7 +32,6 @@ def simpan_laporan(daftar, path=FILE_LAPORAN):
 
 
 def muat_user(path=FILE_USER):
-    """Membaca akun pengguna. Akun pengurus default (admin/admin) dijamin selalu ada."""
     try:
         with open(path, "r", newline="", encoding="utf-8") as f:
             users = list(csv.DictReader(f))
@@ -48,7 +44,6 @@ def muat_user(path=FILE_USER):
 
 
 def simpan_user(daftar, path=FILE_USER):
-    """Menyimpan akun pengguna ke CSV (mode 'w')."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELD_USER)
@@ -57,7 +52,6 @@ def simpan_user(daftar, path=FILE_USER):
 
 
 def tambah_baris(laporan, path=FILE_LAPORAN):
-    """Menambah satu laporan di akhir file (mode 'a')."""
     baru = not os.path.exists(path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "a", newline="", encoding="utf-8") as f:
